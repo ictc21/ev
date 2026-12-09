@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>현장지휘관 실기평가 채점</title>
+<meta name="claude:search" content="현장지휘관 자격인증 전면개편 실기평가표 채점 도구. 선착대장과 지휘대장 평가표를 탭으로 고르고, 평가항목·행동지표·배점·평점·비고 표에서 행동지표를 누르면 세부지표가 펼쳐진다. 평점 칸을 누르면 나타나는 가로 점수 선택기로 고르거나 숫자로 입력하며, 총점과 70점 합격 여부가 하단 고정 점수 띠에 실시간 표시된다.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: 평가관이 현장에서 쓰는 채점 도구
+   IDEA 소방 실기평가표 채점지 — 상단은 지휘차 계기판 같은 짙은 띠, 본문은 하얀 평가표 카드
+   PICTURE 하단 짙은 점수 띠: 총점, 70점 합격선 게이지, 판정 배지 / 영역별 득점 막대
+   COLOUR 회백 바탕, 흰 카드, 짙은 네이비 띠(소방 제복 남색), 소방 적색은 핵심지표·합격선·활성 상태에만
+   TYPE IBM Plex Sans KR 400/500/600/700 한 가족, 숫자는 tabular
+   LAYOUT 띠(제목+탭) → 안내/도구 → 평가표 카드 → 하단 고정 점수 띠 */
+:root{color-scheme:light dark;
+--page:light-dark(#f3f4f6,#0c0d0f);--card:light-dark(#ffffff,#16181b);--panel:light-dark(#f6f7f9,#1d2024);
+--ink:light-dark(#111317,#f1f2f4);--ink2:light-dark(#3b414a,#c9ced6);--sub:light-dark(#6b727d,#959ca7);
+--line:light-dark(#dcdfe4,#2c3036);--line2:light-dark(#b9bfc7,#454a52);--sep:light-dark(#5b626d,#6b7380);--th:#2f3e52;--fhi:#0f7b55;--fmid:#4b5565;--flo:#c2410c;
+--head:#1e2b3c;--headsub:#aebacb;
+--red:light-dark(#c8102e,#ff5468);--redsoft:light-dark(#fdecee,#3a1a1f);
+--hi:light-dark(#0f7b55,#34d399);--mid:light-dark(#475467,#a7b1c0);--lo:light-dark(#c2410c,#fb923c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+
+/* 상단 띠 */
+.top{background:var(--head);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+header{padding-block:30px 26px;display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center;justify-content:space-between}
+.org{font-size:13px;color:var(--headsub);margin:0 0 8px;font-weight:500}
+.org b{color:#ffd23f;font-weight:700}
+h1{margin:0;word-break:keep-all;font-size:clamp(26px,3.6vw,34px);line-height:1.15;letter-spacing:-.025em;font-weight:700;color:#fff}
+.tabs{display:flex;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:4px}
+.tabs button{border:0;background:none;color:#c4cad3;font:inherit;font-size:16px;font-weight:600;padding:10px 24px;border-radius:9px;cursor:pointer;min-height:44px;transition:background .15s,color .15s}
+.tabs button:hover{color:#fff}
+.tabs button[aria-selected=true]{background:#fff;color:#111317;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+
+/* 안내·도구 */
+.tools{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:flex-end;padding-block:22px 14px}
+.hint{font-size:14px;color:var(--ink2);line-height:1.6}
+.legend{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:15px;font-weight:600;margin-bottom:2px}
+.key{color:var(--red);font-weight:700;white-space:nowrap}
+.tbtns{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{font:inherit;font-size:14px;font-weight:500;min-height:38px;border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:9px;padding:0 14px;cursor:pointer;transition:border-color .15s,background .15s}
+.tools button:hover{border-color:var(--ink2)}
+.tools button.rst{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,var(--line2))}
+.tools button.arm,.res button.arm{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important;font-weight:700}
+
+/* 평가표 카드 */
+.card{background:var(--card);border:1px solid var(--line2);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.04);margin-bottom:28px}
+.scroll{overflow-x:auto}
+table{width:100%;min-width:780px;table-layout:fixed;border-collapse:collapse}
+th.h-cat{width:150px}th.h-max{width:72px}th.h-pt{width:96px}th.h-memo{width:27%}
+th{font-size:16px;font-weight:700;color:#fff;background:var(--th);padding:14px 10px;text-align:center;letter-spacing:-.01em}
+th+th{border-left:1px solid rgba(255,255,255,.12)}
+th:nth-child(2){text-align:left;padding-left:22px}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:middle}
+tbody tr.first>td,tbody tr.catrow>td{border-top:2px solid var(--sep)}
+tbody tr.first:first-child>td,tbody tr.catrow:first-child>td{border-top:0}
+td.max,td.pt{border-left:1px solid var(--line)}
+td.cat{border-right:1px solid var(--line2);background:var(--card);text-align:left;padding:16px 16px;vertical-align:top;word-break:keep-all}
+.cname{display:block;font-size:16px;font-weight:700;line-height:1.35;color:var(--ink)}
+.cmeta{display:block;font-size:14px;color:var(--ink2);margin-top:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmeta .got{color:var(--ink);font-weight:700;font-size:15px}
+.cbar{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
+.cbar i{display:block;height:100%;width:0;background:var(--ink);border-radius:2px;transition:width .25s}
+tr.catrow{display:none}
+tr.catrow td{background:var(--card);padding:12px 12px 10px;border-bottom:1px solid var(--line2)}
+tr.catrow .cname{display:inline;font-size:16px}
+tr.catrow .cmeta{display:inline;margin:0 0 0 8px}
+tr.catrow .cbar{margin-top:8px}
+
+.ind{display:flex;width:100%;gap:8px;align-items:flex-start;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:500;text-align:left;padding:6px 0 6px 8px;cursor:pointer;word-break:keep-all}
+.ind .ind-t{line-height:1.5}
+.ind:hover .ind-t{color:var(--red)}
+.ind .chev{flex:none;width:18px;height:1.5em;color:var(--sub);transition:transform .2s,color .2s}
+.ind[aria-expanded=true] .chev{transform:rotate(90deg);color:var(--red)}
+.ind[aria-expanded=true] .ind-t{font-weight:600}
+td.max{text-align:center;font-weight:700;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+td.pt{text-align:center}
+.pt input{width:60px;height:44px;text-align:center;font:inherit;font-size:20px;font-weight:700;border:1.5px dashed var(--sep);border-radius:11px;background:var(--card);color:var(--ink);font-variant-numeric:tabular-nums;cursor:pointer;caret-color:transparent;transition:border-color .15s,background .15s}
+.pt input:hover,.pt input.open{border-style:solid;border-color:var(--red)}
+.pt input.open{box-shadow:0 0 0 4px var(--redsoft)}
+.pt input.t1,.pt input.t2,.pt input.t3{border-style:solid;border-color:transparent}
+.pt input.t1,.pt input.t2,.pt input.t3{color:#fff}
+.pt input.t1{background:var(--flo)}
+.pt input.t2{background:var(--fmid)}
+.pt input.t3{background:var(--fhi)}
+.pt input.open.t1,.pt input.open.t2,.pt input.open.t3{border-color:var(--red)}
+.pt input.err{border:1.5px solid var(--red)!important;background:var(--redsoft)!important;animation:nudge .25s}
+@keyframes nudge{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.memo input{width:100%;height:40px;font:inherit;font-size:15px;padding:0 12px;border:1px solid var(--line2);border-radius:9px;background:var(--card);color:var(--ink);transition:border-color .15s,background .15s}
+.memo input::placeholder{color:var(--sub)}
+.memo input:hover{border-color:var(--sep)}
+.memo input:focus{border-color:var(--ink);outline:none}
+tbody tr:not(.detail):not(.catrow):hover>td:not(.cat){background:var(--panel)}
+tr.picking>td:not(.cat),tr.picking:hover>td:not(.cat){background:var(--panel)!important;box-shadow:inset 0 2px 0 var(--red),inset 0 -2px 0 var(--red)}
+tr.detail td{background:var(--panel);padding:12px 18px 14px 48px;border-bottom:1px solid var(--line)}
+tr.detail ul{margin:0;padding:2px 0 2px 16px;list-style:none;border-left:3px solid var(--ink2)}
+tr.detail li{padding-left:20px;position:relative;margin:4px 0;font-size:15px;color:var(--ink);line-height:1.55;word-break:keep-all}
+tr.detail li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;height:9px;border:1.5px solid var(--sub);border-radius:2px}
+tr.detail li span{display:block;color:var(--ink2);font-size:14px;opacity:.85}
+tfoot td{font-weight:700;text-align:center;background:var(--th);color:#fff;font-variant-numeric:tabular-nums;border-bottom:0;padding-block:14px;font-size:17px}
+tfoot td:first-child{color:#fff;font-size:16px;font-weight:700}
+#sum-got{color:#fff;font-size:19px}
+
+/* 점수 선택기 */
+.picker{position:fixed;z-index:20;display:flex;gap:6px;padding:8px;background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:0 12px 32px rgba(16,24,40,.18),0 2px 6px rgba(16,24,40,.08);align-items:center}
+.picker .lbl{font-size:13px;color:var(--sub);margin:0 4px 0 6px;white-space:nowrap;font-weight:500}
+.picker .lbl.warn{color:var(--red);font-weight:700}
+.picker button{min-width:40px;height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:600;border-radius:10px;cursor:pointer;font-variant-numeric:tabular-nums;padding:0;transition:background .12s,border-color .12s}
+.picker button:hover{border-color:var(--ink2);background:var(--panel)}
+.picker button.on{color:#fff;border-color:transparent;font-weight:700}
+.picker button.on.t1{background:var(--flo)}.picker button.on.t2{background:var(--fmid)}.picker button.on.t3{background:var(--fhi)}
+.picker button.clr{color:var(--sub);font-size:13px;font-weight:500;padding:0 10px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.pt input:focus-visible{outline:none}
+
+/* 하단 점수 띠 */
+.bar{position:sticky;bottom:0;z-index:5;background:var(--head);color:#fff;padding-top:14px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px rgba(0,0,0,.12)}
+.bar .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 28px;align-items:center}
+.tot{font-size:clamp(32px,4.4vw,44px);font-weight:700;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tot span{font-size:16px;color:var(--headsub);font-weight:500;letter-spacing:0;margin-left:2px}
+.gauge{position:relative;height:10px;background:rgba(255,255,255,.14);border-radius:5px}
+.gauge i{position:absolute;inset:0 auto 0 0;background:#fff;border-radius:5px;transition:width .3s,background .3s}
+.gauge.ok i{background:#34d399}
+.gauge b{position:absolute;top:-6px;bottom:-6px;left:70%;width:2px;background:#ff5468;border-radius:1px}
+.gauge em{position:absolute;top:16px;left:70%;transform:translateX(-50%);font-size:12px;font-style:normal;color:#ff8a98;white-space:nowrap;font-weight:600}
+.meta{font-size:13px;color:var(--headsub);margin-top:20px;font-variant-numeric:tabular-nums}
+.res{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.res strong{display:inline-block;font-size:16px;font-weight:700;line-height:1;white-space:nowrap;padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.12);color:#e7eaee}
+.res strong.pass{background:#0f9d6a;color:#fff}
+.res strong.fail{background:#d92d43;color:#fff}
+.res button{font:inherit;font-size:13px;font-weight:500;border:1px solid rgba(255,255,255,.22);background:transparent;color:#d5dae1;border-radius:8px;padding:6px 10px;cursor:pointer}
+.res button:hover{border-color:rgba(255,255,255,.5);color:#fff}
+footer{text-align:center;color:var(--sub);font-size:13px;padding-block:8px 28px}
+
+@media(max-width:700px){
+header{padding-block:22px 20px}
+.tabs{width:100%}.tabs button{flex:1;padding:10px 12px}
+.tools{padding-block:16px 12px}
+.hint{font-size:13px}
+.card{border-radius:12px;margin-bottom:20px}
+table{min-width:0}
+th.h-cat,td.cat,th.h-memo,td.memo{display:none}
+tr.catrow{display:table-row}
+tbody tr.catrow+tr.first>td{border-top:0}
+tr.catrow .cbar{display:none}
+tr.catrow td{padding:12px}
+th.h-max{width:46px}th.h-pt{width:68px}
+th{padding:12px 4px;font-size:15px}
+th:nth-child(2){padding-left:12px}
+td{padding:8px 4px}
+.ind{font-size:15px;gap:4px;padding-left:4px}
+.ind .chev{width:14px}
+td.max{font-size:15px}
+.pt input{width:54px;height:42px;font-size:18px}
+tr.detail td{padding:2px 8px 12px 8px}
+tr.detail ul{padding:10px 12px}
+tr.detail li{font-size:14px}
+.picker{max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center;gap:5px;padding:7px;border-radius:13px}
+.picker button{flex:none;min-width:0;width:42px;height:42px;font-size:16px}
+.picker .lbl{display:none}
+.picker .lbl.warn{display:block;position:absolute;left:10px;top:-24px;background:var(--card);border:1px solid var(--line2);border-radius:6px;padding:1px 6px;font-size:12px}
+.picker button.clr{width:auto;padding:0 10px;font-size:13px}}
+@media(max-width:600px){
+.bar{padding-top:10px}
+.bar .wrap{grid-template-columns:auto minmax(0,1fr);gap:6px 12px}
+.tot{font-size:30px}
+.res{grid-column:2;grid-row:1;flex-direction:row;justify-content:flex-end;align-items:center;gap:8px}
+.res strong{font-size:14px;padding:7px 11px}
+.res button{padding:6px 8px;font-size:12px}
+.gwrap{grid-column:1/-1;grid-row:2}
+.gauge{height:8px}
+.gauge em{top:12px;font-size:11px}
+.meta{margin-top:15px;font-size:12px}}
+@media print{body{background:#fff}.top{background:#fff;color:#000}h1{color:#000}.bar{position:static;background:#fff;color:#000;box-shadow:none}.tabs,.res button,.tools button,.picker{display:none}.card{box-shadow:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><header class="wrap">
+  <div><p class="org"><b>지휘역량강화센터</b> · 현장지휘관 자격인증제 전면개편 실기평가표</p>
+  <h1 id="title">선착대장 자격인증 실기평가 채점</h1></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-first" aria-selected="true" data-role="first">선착대장</button>
+    <button role="tab" id="tab-cmd" aria-selected="false" data-role="cmd">지휘대장</button>
+  </div>
+</header></div>
+<main class="wrap">
+  <div class="tools"><div><span class="legend"><span class="key">(★)</span> 핵심지표 · 배점 10점 행동지표 (질의응답 제외)</span><span class="hint">행동지표를 누르면 세부지표가 펼쳐집니다. 평점 칸을 누르면 점수를 고르거나 숫자로 입력할 수 있습니다.</span></div><span class="tbtns"><button id="expand" type="button">세부지표 모두 펼치기</button><button id="reset2" class="rst" type="button">점수·비고 초기화</button></span></div>
+  <div class="card scroll">
+    <table>
+      <thead><tr><th class="h-cat">평가항목</th><th>행동지표</th><th class="h-max">배점</th><th class="h-pt">평점</th><th class="h-memo">비고</th></tr></thead>
+      <tbody id="tb"></tbody>
+      <tfoot><tr><td colspan="2" data-span="2" data-mspan="1">합계</td><td id="sum-max">100</td><td id="sum-got">0</td><td class="memo"></td></tr></tfoot>
+    </table>
+  </div>
+</main>
+<div class="bar">
+  <div class="wrap">
+    <div class="tot" id="tot">0<span> / 100점</span></div>
+    <div class="gwrap">
+      <div class="gauge"><i id="g" style="width:0%"></i><b></b><em>합격선 70</em></div>
+      <div class="meta" id="done">채점 0/13</div>
+    </div>
+    <div class="res"><strong id="res">미채점</strong><button id="reset" class="rst" type="button">점수·비고 초기화</button></div>
+  </div>
+</div>
+<div class="picker" id="picker" hidden role="group" aria-label="점수 선택"></div>
+<footer>© 부산지휘역량강화센터 서종근</footer>
+<script>
+{
+const ROLES={
+ first:{title:'선착대장 자격인증 실기평가 채점',cats:[
+  ['출동중 상황관리',[
+   ['출동중 정보수집 및 전파',7,['상황실, 지령서 등 정보수집','구조대상자 및 위험요인 등 중요정보 전파']]]],
+  ['지휘권 확립',[
+   ['지휘권 선언',5,['도착 즉시 지휘권 선언']],
+   ['최초 상황평가 및 보고',10,['화재현장주요요소 활용 상황평가','방면지정(예시: A·B·C·D)','지휘형태(고정, 이동, 전진)']],
+   ['상황평가에 따른 전략 결정',5,['전략 결정(공격, 방어, 병행)','상황변화에 따른 전략, 전술의 적절한 전환']]]],
+  ['대응활동',[
+   ['전술 우선순위 관리 및 대응',10,['전술 우선순위에 따른 대응|대원안전-인명구조-재산보호-사고안정화-환경보호']],
+   ['소방력 배치 및 급수체계 운영',7,['우선대응구역(발화층, 직상층) 소방력 배치','소방력 배치 3단계 (위험구역-직전대기-자원대기소)','대기단계 운영(1·2단계)','1선 펌프, 중요탱크 지정','소방용수 점령 및 급수체계 확립']],
+   ['출동대 임무 지시 및 진행상황 관리',10,['RECEO 기준 구체적 임무지시(조정)|생명보호-외부확대방지-내부확대방지-화재진압-점검·조사','출동대 대응활동 유효성 평가 및 조정']],
+   ['추가 자원(소방력·유관기관) 요청',5,['추가소방력·유관기관 지원요청 및 활용','필요 시 대응단계 발령 및 통제단 가동 건의']],
+   ['위험성 평가 및 조치',7,['지속적인 위험성 평가(내부, 외부) 및 대응','진입 금지 명령권 확행']],
+   ['인명구조 적절성 및 대원 안전관리',10,['구조대상자 정보 공유 및 전파','대원 비상탈출로 확보 및 RIT 운영','대원 안전 및 긴급탈출절차 준수']]]],
+  ['의사소통, 지휘권 이양',[
+   ['효율적 의사 소통 및 무전통제',7,['무선교신원칙(간결, 명확 등) 및 절차 준수(호출-응답-송신-복창)','무전 통제 및 불능시 조치','우선순위보고 조치']],
+   ['지휘권 이양',7,['지휘권 이양 절차 준수|구조대상자, 화재상황, 대응 활동 및 추가 소방력 현황, 위험요소 등']]]],
+  ['질의응답',[
+   ['평가 전반에 관한 사항',10,['지휘통제절차 등 평가 전반 질의']]]]]},
+ cmd:{title:'지휘대장 자격인증 실기평가 채점',cats:[
+  ['지휘권 확립',[
+   ['출동 중 정보수집 · 전파 · 지원',5,['상황실, 선착대장, 지령서, 정보카드 등 정보수집','구조대상자 및 위험요인 등 중요정보 전파','선착대장 활동 지원(용수, 건물정보, 위험요인 등)']],
+   ['지휘권 인수 및 선언',5,['지휘권 이양 절차에 따른 지휘권 선언|도착보고-상황평가-지휘권 이양-지휘권 선언','긴급한 경우 도착 즉시 지휘권 선언']],
+   ['최초 상황평가 및 보고',10,['화재현장 주요요소 활동 상세 상황평가','방면지정(예시: A·B·C·D)','지휘형태(고정, 이동, 전진)']],
+   ['상황평가에 따른 전략 결정',3,['전략 결정(공격, 방어, 병행)','상황변화에 따른 전략, 전술의 적절한 전환']]]],
+  ['현장대응 관리',[
+   ['전술 우선순위 관리 및 대응',10,['지휘활동 5단계 프로세스에 따른 대응활동|상황평가-전략설정-대응활동계획-의사전달 및 통제-성과평가','전술 우선순위에 따른 대응활동계획 수립|대원안전-인명구조-재산보호-사고안정화-환경보호']],
+   ['출동대 임무 지시 및 조정',5,['RECEO 기준 구체적 임무지시(조정)|생명보호-외부확대방지-내부확대방지-화재진압-점검·조사','출동대 대응활동 유효성 평가 및 조정|지휘대 임무지시, 특수차 부서공간, 선착대 활동 유효성 평가 등']],
+   ['소방력 배치 및 급수체계 운영',10,['우선대응구역(발화층, 직상층) 소방력 배치','소방력 배치 3단계 (위험구역-직전대기-자원대기소)','대기단계 운영(1·2단계)','1선 펌프, 중요탱크 지정','소방용수 점령(2개소 이상) 및 급수체계 확립']],
+   ['필요자원 판단 및 요청',5,['추가소방력·유관기관 지원요청 및 활용','필요 시 대응단계 발령 및 통제단 가동 건의']],
+   ['대응조직 구축 및 진행상황 관리',10,['단위지휘관 지정 및 운영(지리적, 기능적)','임시의료소 운영(다수 구조대상자 발생에 따른 대응 등)','초진 및 완진절차','상황변화에 따른 지속적 진행상황관리|자원배치, 화재진압, 배연, 구조대상자, 중요사항 등']]]],
+  ['의사교환',[
+   ['효율적 의사 소통 및 무전통제',7,['무선교신원칙(간결, 명확 등) 및 절차 준수(호출-응답-송신-복창)','무전 통제 및 불필요한 무전 자제','무전망 분리 운영 및 불능시 조치','우선순위보고 조치']]]],
+  ['안전관리',[
+   ['위험성 평가 및 조치',7,['지속적인 위험성 평가(내부, 외부) 및 대응','진입 금지 명령권 확행']],
+   ['인명구조 적절성 및 대원 안전관리',10,['구조대상자 정보 공유 및 전파','대원 비상탈출로 확보 및 RIT 운영','대원 안전 및 긴급탈출절차 준수']],
+   ['소방활동구역 통제 및 시민보호 조치',3,['소방활동구역 설정 및 통제선 설치|낙하물, 붕괴 등에 따른 경계구역 설정','재난 문자 발송 등 주민 안전 조치']]]],
+  ['질의응답',[
+   ['평가 전반에 관한 사항',10,['지휘통제절차 등 평가 전반 질의']]]]]}
+};
+const PASS=0.7, KEY='ictc-eval-reform-v1';
+let role='first';
+const st={first:{s:{},m:{},i:{}},cmd:{s:{},m:{},i:{}}};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){for(const r of ['first','cmd'])if(d.st&&d.st[r])Object.assign(st[r],d.st[r]);if(ROLES[d.role])role=d.role;}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({role,st}))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tier=(v,max)=>{const r=v/max;return r>=.8?'t3':r>=.5?'t2':'t1'};
+const items=()=>{const out=[];ROLES[role].cats.forEach(([c,its],ci)=>its.forEach(it=>out.push({id:'i'+out.length,ci,name:it[0],max:it[1],det:it[2]})));return out};
+let ITEMS=[];
+
+function render(){
+  const R=ROLES[role];ITEMS=items();let n=0;
+  $('title').textContent=R.title;
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.role===role));
+  $('tb').innerHTML=R.cats.map(([cat,its],ci)=>{
+    const catMax=its.reduce((a,x)=>a+x[1],0);
+    return `<tr class="catrow"><td colspan="5" data-span="5" data-mspan="3"><span class="cname">${esc(cat)}</span><span class="cmeta">득점 <span class="got" data-ci="${ci}">0</span> / ${catMax}점</span><span class="cbar"><i data-ci="${ci}" data-max="${catMax}"></i></span></td></tr>`+its.map((it,k)=>{const I=ITEMS[n++];
+      const det=I.det.map(d=>{const [a,b]=d.split('|');return `<li>${esc(a)}${b?`<span>(${esc(b)})</span>`:''}</li>`}).join('');
+      return `<tr data-id="${I.id}" data-ci="${ci}"${k===0?' class="first"':''}>
+        ${k===0?`<td class="cat" id="catcell-${ci}" rowspan="${its.length}"><span class="cname">${esc(cat)}</span><span class="cmeta">득점 <span class="got" data-ci="${ci}">0</span> / ${catMax}점</span><span class="cbar"><i data-ci="${ci}" data-max="${catMax}"></i></span></td>`:''}
+        <td><button type="button" class="ind" aria-expanded="false" aria-controls="d-${I.id}"><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ind-t">${esc(I.name)}${I.max===10&&cat!=='질의응답'?' <span class="key" title="핵심지표">(★)</span>':''}</span></button></td>
+        <td class="max">${I.max}</td>
+        <td class="pt"><input type="text" inputmode="numeric" maxlength="2" id="pt-${role}-${I.id}" aria-haspopup="true" aria-label="${esc(I.name)} 평점, 배점 ${I.max}점" autocomplete="off"></td>
+        <td class="memo"><input type="text" id="mm-${role}-${I.id}" placeholder="관찰 내용" aria-label="${esc(I.name)} 비고"></td>
+      </tr><tr class="detail" id="d-${I.id}" data-ci="${ci}" hidden><td colspan="4" data-span="4" data-mspan="3"><ul>${det}</ul></td></tr>`}).join('')}).join('');
+  fitSpans();
+  ITEMS.forEach(I=>{paint(I);$('mm-'+role+'-'+I.id).value=st[role].m[I.id]||''});
+  $('expand').textContent='세부지표 모두 펼치기';
+  calc();
+}
+const byId=id=>ITEMS.find(x=>x.id===id);
+function paint(I){
+  const inp=$('pt-'+role+'-'+I.id),v=st[role].s[I.id];
+  inp.value=v??'';
+  inp.classList.remove('t1','t2','t3','err');
+  if(v!=null)inp.classList.add(tier(v,I.max));
+}
+/* 숨긴 세부지표 행은 표 배치에서 빠지므로 평가항목 칸의 rowspan을 보이는 행 수로 다시 맞춤 */
+function fixSpans(){
+  ROLES[role].cats.forEach((c,ci)=>{
+    const cell=$('catcell-'+ci);if(!cell)return;
+    const open=document.querySelectorAll(`tr.detail[data-ci="${ci}"]:not([hidden])`).length;
+    cell.rowSpan=c[1].length+open;
+  });
+}
+function calc(){
+  const s=st[role].s;let sum=0,done=0;const max=ITEMS.reduce((a,x)=>a+x.max,0);const cat={};
+  ITEMS.forEach(I=>{const v=s[I.id];if(v!=null){sum+=v;done++;cat[I.ci]=(cat[I.ci]||0)+v}});
+  ROLES[role].cats.forEach((_,ci)=>{document.querySelectorAll(`.got[data-ci="${ci}"]`).forEach(el=>el.textContent=cat[ci]||0);document.querySelectorAll(`.cbar i[data-ci="${ci}"]`).forEach(el=>el.style.width=((cat[ci]||0)/+el.dataset.max*100).toFixed(1)+'%')});
+  $('tot').innerHTML=`${sum}<span> / ${max}점</span>`;
+  $('sum-max').textContent=max;$('sum-got').textContent=sum;
+  $('g').style.width=(max?sum/max*100:0).toFixed(1)+'%';
+  $('g').parentNode.classList.toggle('ok',max>0&&sum>=max*PASS);
+  $('done').textContent=`채점 ${done}/${ITEMS.length}`;
+  const r=$('res');r.className='';
+  if(!done)r.textContent='미채점';
+  else if(done<ITEMS.length)r.textContent=`채점중 · ${ITEMS.length-done}개 남음`;
+  else if(sum>=max*PASS){r.textContent='합격';r.className='pass'}
+  else{r.textContent='불합격';r.className='fail'}
+}
+function setScore(id,v){
+  if(v==null) delete st[role].s[id]; else st[role].s[id]=v;
+  paint(byId(id));calc();save();
+}
+
+/* 가로 점수 선택기 */
+const pk=$('picker');let pkId=null,pkIn=null;
+function drawPicker(){
+  if(!pkId)return;const I=byId(pkId),cur=st[role].s[pkId];
+  pk.innerHTML=`<span class="lbl">배점 ${I.max}</span>`+Array.from({length:I.max},(_,k)=>k+1).map(v=>`<button type="button" data-v="${v}" class="${tier(v,I.max)}${v===cur?' on':''}" aria-pressed="${v===cur}">${v}</button>`).join('')+`<button type="button" class="clr" data-v="">지움</button>`;
+}
+function placePicker(){
+  if(!pkIn)return;
+  pk.style.left='0px';pk.style.top='0px';
+  const r=pkIn.getBoundingClientRect(),w=pk.offsetWidth,h=pk.offsetHeight,vw=document.documentElement.clientWidth;
+  let left=r.left-w-10,top=r.top+r.height/2-h/2;
+  if(left<8){left=Math.min(Math.max(8,r.left+r.width/2-w/2),vw-w-8);top=r.top-h-6;}
+  pk.style.left=left+'px';pk.style.top=top+'px';
+}
+function openPicker(inp){
+  const id=inp.closest('tr').dataset.id;
+  if(pkId===id&&!pk.hidden)return;
+  closePicker();pkId=id;pkIn=inp;inp.classList.add('open');inp.closest('tr').classList.add('picking');
+  drawPicker();pk.hidden=false;placePicker();
+}
+function closePicker(){pk.hidden=true;if(pkIn){pkIn.classList.remove('open');const r=pkIn.closest('tr');r&&r.classList.remove('picking')}pkId=null;pkIn=null}
+/* 선택기 버튼을 눌러도 입력칸 포커스가 빠지지 않게 */
+pk.addEventListener('pointerdown',e=>e.preventDefault());
+pk.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!pkId)return;
+  const id=pkId,inp=pkIn,v=b.dataset.v===''?null:+b.dataset.v;
+  closePicker();inp&&inp.blur();setScore(id,v);});
+$('tb').addEventListener('focusin',e=>{if(e.target.closest('.pt'))openPicker(e.target)});
+$('tb').addEventListener('focusout',e=>{if(e.target===pkIn)setTimeout(()=>{if(document.activeElement!==pkIn)closePicker()},0)});
+document.addEventListener('pointerdown',e=>{if(!pk.hidden&&!pk.contains(e.target)&&e.target!==pkIn)closePicker()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pk.hidden){const i=pkIn;closePicker();i&&i.blur()}});
+window.addEventListener('scroll',placePicker,{passive:true});
+window.addEventListener('resize',placePicker);
+document.querySelector('.scroll').addEventListener('scroll',placePicker,{passive:true});
+
+$('tb').addEventListener('click',e=>{
+  const pi=e.target.closest('.pt input');
+  if(pi){openPicker(pi);return}
+  const ib=e.target.closest('.ind');
+  if(ib){const d=$(ib.getAttribute('aria-controls'));d.hidden=!d.hidden;ib.setAttribute('aria-expanded',!d.hidden);fixSpans()}
+});
+/* 평점 직접입력: 칠 때마다 앞 점수를 지우고 마지막 숫자로 바꿈. 배점 범위(1~배점) 밖이면 받지 않고 경고.
+   배점 10점 항목은 1을 친 뒤 1.5초 안에 0을 치면 10으로 입력 */
+let lastKey={id:null,d:'',t:0},warnT;
+function warn(t,I){
+  if(!pkIn||pkIn!==t)openPicker(t);
+  const l=pk.querySelector('.lbl');if(l){l.textContent=`1~${I.max}점만 입력`;l.classList.add('warn')}
+  t.classList.add('err');clearTimeout(warnT);
+  warnT=setTimeout(()=>{t.classList.remove('err');const l2=pk.querySelector('.lbl');if(l2){l2.textContent=`배점 ${I.max}`;l2.classList.remove('warn')}},1500);
+}
+function typeScore(t,data,paste){
+  const id=t.closest('tr').dataset.id,I=byId(id),digits=String(data||'').replace(/\D/g,'');
+  if(!digits){warn(t,I);return}
+  let v;
+  if(paste||digits.length>1){v=Number(digits.slice(-2));if(!(v>=1&&v<=I.max))v=Number(digits.slice(-1))}
+  else{
+    const d=digits,now=Date.now();
+    v=(d==='0'&&I.max>=10&&lastKey.id===id&&lastKey.d==='1'&&now-lastKey.t<1500)?10:Number(d);
+    lastKey={id,d,t:now};
+  }
+  if(!(Number.isInteger(v)&&v>=1&&v<=I.max)){warn(t,I);paint(I);return}
+  clearTimeout(warnT);t.classList.remove('err');
+  setScore(id,v);
+  if(I.max>=10&&v===1){if(!pkIn)openPicker(t);drawPicker()}else closePicker();
+}
+$('tb').addEventListener('beforeinput',e=>{
+  const t=e.target;if(!t.closest('.pt'))return;
+  e.preventDefault();
+  const id=t.closest('tr').dataset.id;
+  if(e.inputType.startsWith('delete')){setScore(id,null);lastKey={id:null,d:'',t:0};drawPicker();return}
+  if(e.inputType.startsWith('insert'))typeScore(t,e.data??(e.dataTransfer&&e.dataTransfer.getData('text')),e.inputType==='insertFromPaste');
+});
+$('tb').addEventListener('input',e=>{
+  const t=e.target,tr=t.closest('tr'),id=tr.dataset.id;
+  if(t.id.startsWith('mm-')){st[role].m[id]=t.value;save();return}
+  /* beforeinput을 막지 못한 브라우저용: 들어온 값의 마지막 숫자만 반영 */
+  if(t.closest('.pt')){const raw=t.value;paint(byId(id));if(raw!=='')typeScore(t,raw.slice(-1),false);else setScore(id,null)}
+});
+$('tb').addEventListener('keydown',e=>{
+  if(e.target.closest('.pt')&&e.key==='Enter'){
+    const all=[...document.querySelectorAll('.pt input')];const i=all.indexOf(e.target);
+    if(all[i+1]){all[i+1].focus();all[i+1].select()}e.preventDefault()}
+});
+$('expand').addEventListener('click',e=>{
+  const open=e.currentTarget.textContent.includes('펼치기');
+  document.querySelectorAll('tr.detail').forEach(d=>d.hidden=!open);
+  document.querySelectorAll('.ind').forEach(b=>b.setAttribute('aria-expanded',open));
+  e.currentTarget.textContent=open?'세부지표 모두 접기':'세부지표 모두 펼치기';
+  fixSpans();
+});
+document.querySelector('.tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.dataset.role===role)return;
+  closePicker();role=b.dataset.role;save();render();window.scrollTo({top:0});
+});
+/* 점수·비고 초기화: 실수 방지를 위해 3초 안에 한 번 더 눌러야 실행 */
+let armT;
+const RST='점수·비고 초기화';
+const disarm=()=>document.querySelectorAll('.rst').forEach(x=>{x.classList.remove('arm');x.textContent=RST});
+document.querySelectorAll('.rst').forEach(btn=>btn.addEventListener('click',e=>{
+  const b=e.currentTarget;closePicker();
+  if(!b.classList.contains('arm')){disarm();b.classList.add('arm');b.textContent='한 번 더 누르면 초기화';clearTimeout(armT);armT=setTimeout(disarm,3000);return}
+  clearTimeout(armT);disarm();
+  st[role].s={};st[role].m={};save();render();
+}));
+const mq=window.matchMedia('(max-width:700px)');
+function fitSpans(){document.querySelectorAll('[data-span]').forEach(td=>td.colSpan=+(mq.matches?td.dataset.mspan:td.dataset.span))}
+mq.addEventListener?mq.addEventListener('change',()=>{fitSpans();closePicker()}):mq.addListener(fitSpans);
+render();
+}
+</script>
+</body>
+</html>
