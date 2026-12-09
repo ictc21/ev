@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>현장지휘관 실기평가 채점</title>
-<meta name="claude:search" content="현장지휘관 자격인증 전면개편 실기평가표 채점 도구. 선착대장과 지휘대장 평가표를 탭으로 고르고, 평가항목·행동지표·배점·평점·비고 표에서 행동지표를 누르면 세부지표가 펼쳐진다. 평점 칸을 누르면 나타나는 가로 점수 선택기로 고르거나 숫자로 입력하며, 총점과 70점 합격 여부가 하단 고정 점수 띠에 실시간 표시된다.">
+<meta name="claude:search" content="현장지휘관 자격인증 전면개편 실기평가표 채점 도구. 선착대장과 지휘대장 평가표를 탭으로 고르고, 평가항목·행동지표·배점·평점·비고 표에서 행동지표를 누르면 세부지표가 펼쳐진다. 평점 칸을 누르면 나타나는 가로 점수 선택기로 고르며, 총점과 70점 합격 여부가 하단 고정 점수 띠에 실시간 표시된다.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -31,17 +31,18 @@ body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 "IBM Plex S
 
 /* 상단 띠 */
 .top{background:var(--head);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
-header{padding-block:30px 26px;display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center;justify-content:space-between}
-.org{font-size:13px;color:var(--headsub);margin:0 0 8px;font-weight:500}
+header{padding-block:12px;display:flex;flex-wrap:nowrap;gap:12px 20px;align-items:center;justify-content:space-between}
+header>div:first-child{min-width:0}
+.org{font-size:12px;color:var(--headsub);margin:0 0 2px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .org b{color:#ffd23f;font-weight:700}
-h1{margin:0;word-break:keep-all;font-size:clamp(26px,3.6vw,34px);line-height:1.15;letter-spacing:-.025em;font-weight:700;color:#fff}
-.tabs{display:flex;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:4px}
-.tabs button{border:0;background:none;color:#c4cad3;font:inherit;font-size:16px;font-weight:600;padding:10px 24px;border-radius:9px;cursor:pointer;min-height:44px;transition:background .15s,color .15s}
+h1{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(18px,2.4vw,24px);line-height:1.25;letter-spacing:-.025em;font-weight:700;color:#fff}
+.tabs{display:flex;flex:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:3px}
+.tabs button{border:0;background:none;color:#c4cad3;font:inherit;font-size:15px;font-weight:600;padding:6px 18px;border-radius:8px;cursor:pointer;min-height:36px;white-space:nowrap;transition:background .15s,color .15s}
 .tabs button:hover{color:#fff}
 .tabs button[aria-selected=true]{background:#fff;color:#111317;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 
 /* 안내·도구 */
-.tools{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:flex-end;padding-block:22px 14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:flex-end;padding-block:14px 10px}
 .hint{font-size:14px;color:var(--ink2);line-height:1.6}
 .legend{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:15px;font-weight:600;margin-bottom:2px}
 .key{color:var(--red);font-weight:700;white-space:nowrap}
@@ -75,16 +76,17 @@ tr.catrow .cname{display:inline;font-size:16px}
 tr.catrow .cmeta{display:inline;margin:0 0 0 8px}
 tr.catrow .cbar{margin-top:8px}
 
-.ind{display:flex;width:100%;gap:8px;align-items:flex-start;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:500;text-align:left;padding:6px 0 6px 8px;cursor:pointer;word-break:keep-all}
-.ind .ind-t{line-height:1.5}
+.ind{display:flex;width:100%;gap:8px;align-items:center;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:500;text-align:left;padding:6px 0 6px 8px;cursor:pointer;word-break:keep-all}
+.ind .ind-t{display:block;flex:1;min-width:0;line-height:1.5;white-space:nowrap;overflow:hidden}
 .ind:hover .ind-t{color:var(--red)}
-.ind .chev{flex:none;width:18px;height:1.5em;color:var(--sub);transition:transform .2s,color .2s}
+.ind .chev{flex:none;width:18px;height:24px;color:var(--sub);transition:transform .2s,color .2s}
 .ind[aria-expanded=true] .chev{transform:rotate(90deg);color:var(--red)}
-.ind[aria-expanded=true] .ind-t{font-weight:600}
+.ind[aria-expanded=true] .ind-t{color:var(--ink)}
 td.max{text-align:center;font-weight:700;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
 td.pt{text-align:center}
 .pt input{width:60px;height:44px;text-align:center;font:inherit;font-size:20px;font-weight:700;border:1.5px dashed var(--sep);border-radius:11px;background:var(--card);color:var(--ink);font-variant-numeric:tabular-nums;cursor:pointer;caret-color:transparent;transition:border-color .15s,background .15s}
 .pt input:hover,.pt input.open{border-style:solid;border-color:var(--red)}
+.pt input{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .pt input.open{box-shadow:0 0 0 4px var(--redsoft)}
 .pt input.t1,.pt input.t2,.pt input.t3{border-style:solid;border-color:transparent}
 .pt input.t1,.pt input.t2,.pt input.t3{color:#fff}
@@ -122,28 +124,31 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 .pt input:focus-visible{outline:none}
 
 /* 하단 점수 띠 */
-.bar{position:sticky;bottom:0;z-index:5;background:var(--head);color:#fff;padding-top:14px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px rgba(0,0,0,.12)}
-.bar .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 28px;align-items:center}
-.tot{font-size:clamp(32px,4.4vw,44px);font-weight:700;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.tot span{font-size:16px;color:var(--headsub);font-weight:500;letter-spacing:0;margin-left:2px}
-.gauge{position:relative;height:10px;background:rgba(255,255,255,.14);border-radius:5px}
-.gauge i{position:absolute;inset:0 auto 0 0;background:#fff;border-radius:5px;transition:width .3s,background .3s}
+.bar{position:sticky;bottom:0;z-index:5;background:var(--head);color:#fff;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(0,0,0,.12)}
+.bar .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 20px;align-items:center}
+.tot{font-size:28px;font-weight:700;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tot span{font-size:14px;color:var(--headsub);font-weight:500;letter-spacing:0;margin-left:2px}
+.gwrap{display:flex;flex-direction:column-reverse;gap:5px}
+.gauge{position:relative;height:6px;background:rgba(255,255,255,.16);border-radius:3px}
+.gauge i{position:absolute;inset:0 auto 0 0;background:#fff;border-radius:3px;transition:width .3s,background .3s}
 .gauge.ok i{background:#34d399}
-.gauge b{position:absolute;top:-6px;bottom:-6px;left:70%;width:2px;background:#ff5468;border-radius:1px}
-.gauge em{position:absolute;top:16px;left:70%;transform:translateX(-50%);font-size:12px;font-style:normal;color:#ff8a98;white-space:nowrap;font-weight:600}
-.meta{font-size:13px;color:var(--headsub);margin-top:20px;font-variant-numeric:tabular-nums}
-.res{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.res strong{display:inline-block;font-size:16px;font-weight:700;line-height:1;white-space:nowrap;padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.12);color:#e7eaee}
+.gauge b{position:absolute;top:-4px;bottom:-4px;left:70%;width:2px;background:#ff5468;border-radius:1px}
+.gauge em{position:absolute;bottom:10px;left:70%;transform:translateX(-50%);font-size:11px;line-height:1;font-style:normal;color:#ff8a98;white-space:nowrap;font-weight:600}
+.meta{font-size:12px;line-height:1;color:var(--headsub);font-variant-numeric:tabular-nums}
+.res{display:flex;align-items:center;gap:8px}
+.res strong{display:inline-block;font-size:14px;font-weight:700;line-height:1;white-space:nowrap;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.12);color:#e7eaee}
 .res strong.pass{background:#0f9d6a;color:#fff}
 .res strong.fail{background:#d92d43;color:#fff}
-.res button{font:inherit;font-size:13px;font-weight:500;border:1px solid rgba(255,255,255,.22);background:transparent;color:#d5dae1;border-radius:8px;padding:6px 10px;cursor:pointer}
+.res button{font:inherit;font-size:12px;font-weight:500;line-height:1;border:1px solid rgba(255,255,255,.22);background:transparent;color:#d5dae1;border-radius:7px;padding:7px 9px;cursor:pointer;white-space:nowrap}
 .res button:hover{border-color:rgba(255,255,255,.5);color:#fff}
 footer{text-align:center;color:var(--sub);font-size:13px;padding-block:8px 28px}
 
 @media(max-width:700px){
-header{padding-block:22px 20px}
-.tabs{width:100%}.tabs button{flex:1;padding:10px 12px}
-.tools{padding-block:16px 12px}
+header{padding-block:10px}
+.orgx,.cert,.role{display:none}
+h1{font-size:18px}
+.tabs button{font-size:14px;padding:6px 12px;min-height:34px}
+.tools{padding-block:10px 8px}
 .hint{font-size:13px}
 .card{border-radius:12px;margin-bottom:20px}
 table{min-width:0}
@@ -156,44 +161,39 @@ th.h-max{width:46px}th.h-pt{width:68px}
 th{padding:12px 4px;font-size:15px}
 th:nth-child(2){padding-left:12px}
 td{padding:8px 4px}
-.ind{font-size:15px;gap:4px;padding-left:4px}
+.ind{font-size:15px;gap:3px;padding-left:2px}
 .ind .chev{width:14px}
 td.max{font-size:15px}
 .pt input{width:54px;height:42px;font-size:18px}
 tr.detail td{padding:2px 8px 12px 8px}
 tr.detail ul{padding:10px 12px}
 tr.detail li{font-size:14px}
-.picker{max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center;gap:5px;padding:7px;border-radius:13px}
-.picker button{flex:none;min-width:0;width:42px;height:42px;font-size:16px}
+.picker{max-width:calc(100vw - 16px);flex-wrap:nowrap;gap:3px;padding:5px;border-radius:12px}
+.picker button{flex:0 1 42px;min-width:0;width:42px;height:42px;font-size:16px;border-radius:9px}
 .picker .lbl{display:none}
 .picker .lbl.warn{display:block;position:absolute;left:10px;top:-24px;background:var(--card);border:1px solid var(--line2);border-radius:6px;padding:1px 6px;font-size:12px}
-.picker button.clr{width:auto;padding:0 10px;font-size:13px}}
+.picker button.clr{flex:0 0 auto;width:auto;padding:0 6px;font-size:12px}}
 @media(max-width:600px){
-.bar{padding-top:10px}
-.bar .wrap{grid-template-columns:auto minmax(0,1fr);gap:6px 12px}
-.tot{font-size:30px}
-.res{grid-column:2;grid-row:1;flex-direction:row;justify-content:flex-end;align-items:center;gap:8px}
-.res strong{font-size:14px;padding:7px 11px}
-.res button{padding:6px 8px;font-size:12px}
-.gwrap{grid-column:1/-1;grid-row:2}
-.gauge{height:8px}
-.gauge em{top:12px;font-size:11px}
-.meta{margin-top:15px;font-size:12px}}
+.bar .wrap{gap:4px 10px}
+.tot{font-size:24px}
+.tot span{font-size:12px}
+.res button{display:none}
+.res strong{font-size:13px;padding:6px 10px}}
 @media print{body{background:#fff}.top{background:#fff;color:#000}h1{color:#000}.bar{position:static;background:#fff;color:#000;box-shadow:none}.tabs,.res button,.tools button,.picker{display:none}.card{box-shadow:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="top"><header class="wrap">
-  <div><p class="org"><b>지휘역량강화센터</b> · 현장지휘관 자격인증제 전면개편 실기평가표</p>
-  <h1 id="title">선착대장 자격인증 실기평가 채점</h1></div>
+  <div><p class="org"><b>지휘역량강화센터</b><span class="orgx"> · 현장지휘관 자격인증제 전면개편 실기평가표</span></p>
+  <h1 id="title"><span class="role">선착대장</span> <span class="cert">자격인증 </span>실기평가 채점</h1></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tab-first" aria-selected="true" data-role="first">선착대장</button>
     <button role="tab" id="tab-cmd" aria-selected="false" data-role="cmd">지휘대장</button>
   </div>
 </header></div>
 <main class="wrap">
-  <div class="tools"><div><span class="legend"><span class="key">(★)</span> 핵심지표 · 배점 10점 행동지표 (질의응답 제외)</span><span class="hint">행동지표를 누르면 세부지표가 펼쳐집니다. 평점 칸을 누르면 점수를 고르거나 숫자로 입력할 수 있습니다.</span></div><span class="tbtns"><button id="expand" type="button">세부지표 모두 펼치기</button><button id="reset2" class="rst" type="button">점수·비고 초기화</button></span></div>
+  <div class="tools"><div><span class="legend"><span class="key">(★)</span> 핵심지표 · 배점 10점 행동지표 (질의응답 제외)</span><span class="hint">행동지표를 누르면 세부지표가 펼쳐집니다. 평점 칸을 누르면 점수를 고를 수 있습니다.</span></div><span class="tbtns"><button id="expand" type="button">세부지표 모두 펼치기</button><button id="reset2" class="rst" type="button">점수·비고 초기화</button></span></div>
   <div class="card scroll">
     <table>
       <thead><tr><th class="h-cat">평가항목</th><th>행동지표</th><th class="h-max">배점</th><th class="h-pt">평점</th><th class="h-memo">비고</th></tr></thead>
@@ -270,7 +270,7 @@ let ITEMS=[];
 
 function render(){
   const R=ROLES[role];ITEMS=items();let n=0;
-  $('title').textContent=R.title;
+  document.querySelector('#title .role').textContent=role==='first'?'선착대장':'지휘대장';
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.role===role));
   $('tb').innerHTML=R.cats.map(([cat,its],ci)=>{
     const catMax=its.reduce((a,x)=>a+x[1],0);
@@ -280,13 +280,14 @@ function render(){
         ${k===0?`<td class="cat" id="catcell-${ci}" rowspan="${its.length}"><span class="cname">${esc(cat)}</span><span class="cmeta">득점 <span class="got" data-ci="${ci}">0</span> / ${catMax}점</span><span class="cbar"><i data-ci="${ci}" data-max="${catMax}"></i></span></td>`:''}
         <td><button type="button" class="ind" aria-expanded="false" aria-controls="d-${I.id}"><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ind-t">${esc(I.name)}${I.max===10&&cat!=='질의응답'?' <span class="key" title="핵심지표">(★)</span>':''}</span></button></td>
         <td class="max">${I.max}</td>
-        <td class="pt"><input type="text" inputmode="numeric" maxlength="2" id="pt-${role}-${I.id}" aria-haspopup="true" aria-label="${esc(I.name)} 평점, 배점 ${I.max}점" autocomplete="off"></td>
+        <td class="pt"><input type="text" readonly inputmode="none" tabindex="0" id="pt-${role}-${I.id}" aria-haspopup="true" aria-label="${esc(I.name)} 평점, 배점 ${I.max}점" autocomplete="off"></td>
         <td class="memo"><input type="text" id="mm-${role}-${I.id}" placeholder="관찰 내용" aria-label="${esc(I.name)} 비고"></td>
       </tr><tr class="detail" id="d-${I.id}" data-ci="${ci}" hidden><td colspan="4" data-span="4" data-mspan="3"><ul>${det}</ul></td></tr>`}).join('')}).join('');
   fitSpans();
   ITEMS.forEach(I=>{paint(I);$('mm-'+role+'-'+I.id).value=st[role].m[I.id]||''});
   $('expand').textContent='세부지표 모두 펼치기';
   calc();
+  if(typeof fitText==='function')fitText();
 }
 const byId=id=>ITEMS.find(x=>x.id===id);
 function paint(I){
@@ -389,16 +390,15 @@ function typeScore(t,data,paste){
 }
 $('tb').addEventListener('beforeinput',e=>{
   const t=e.target;if(!t.closest('.pt'))return;
+  /* 평점은 선택으로만 입력: 키보드 입력은 받지 않음 */
   e.preventDefault();
-  const id=t.closest('tr').dataset.id;
-  if(e.inputType.startsWith('delete')){setScore(id,null);lastKey={id:null,d:'',t:0};drawPicker();return}
-  if(e.inputType.startsWith('insert'))typeScore(t,e.data??(e.dataTransfer&&e.dataTransfer.getData('text')),e.inputType==='insertFromPaste');
 });
+$('tb').addEventListener('keydown',e=>{if(e.target.closest('.pt')&&e.key.length===1&&!e.ctrlKey&&!e.metaKey)e.preventDefault()});
 $('tb').addEventListener('input',e=>{
   const t=e.target,tr=t.closest('tr'),id=tr.dataset.id;
   if(t.id.startsWith('mm-')){st[role].m[id]=t.value;save();return}
-  /* beforeinput을 막지 못한 브라우저용: 들어온 값의 마지막 숫자만 반영 */
-  if(t.closest('.pt')){const raw=t.value;paint(byId(id));if(raw!=='')typeScore(t,raw.slice(-1),false);else setScore(id,null)}
+  /* 어떤 경로로든 값이 바뀌면 저장된 점수로 되돌림 */
+  if(t.closest('.pt')){paint(byId(id));return}
 });
 $('tb').addEventListener('keydown',e=>{
   if(e.target.closest('.pt')&&e.key==='Enter'){
@@ -426,6 +426,10 @@ document.querySelectorAll('.rst').forEach(btn=>btn.addEventListener('click',e=>{
   clearTimeout(armT);disarm();
   st[role].s={};st[role].m={};save();render();
 }));
+/* 행동지표를 한 줄로: 넘치면 글자 크기를 조금씩 줄임 (최소 11px) */
+function fitText(){document.querySelectorAll('.ind-t').forEach(el=>{el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+.5&&fs>11){fs-=.5;el.style.fontSize=fs+'px'}})}
+let fitT;window.addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(fitText,80)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitText);
 const mq=window.matchMedia('(max-width:700px)');
 function fitSpans(){document.querySelectorAll('[data-span]').forEach(td=>td.colSpan=+(mq.matches?td.dataset.mspan:td.dataset.span))}
 mq.addEventListener?mq.addEventListener('change',()=>{fitSpans();closePicker()}):mq.addListener(fitSpans);
